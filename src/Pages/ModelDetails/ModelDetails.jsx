@@ -1,12 +1,35 @@
-import { Link, useLoaderData, useNavigate } from "react-router";
+import { use, useEffect, useState } from "react";
+import { Link,  useNavigate, useParams } from "react-router";
 import Swal from "sweetalert2";
+import { AuthContext } from "../../context/AuthContext";
+
 
 const ModelDetails = () => {
-  const data = useLoaderData()
- const model = data.result
- console.log(model)
+ 
+
+ const {id} = useParams();
+ const [model,setModel] = useState({})
+ const {user} = use(AuthContext);
+ const [loading,setLoading] = useState(true)
+
+ 
 
  const navigate = useNavigate()
+useEffect(() => {
+  if (!user?.accessToken) return; // Wait for user to load
+
+  fetch(`http://localhost:3000/models/${id}`, {
+    headers: {
+      authorization: `Bearer ${user.accessToken}`
+    }
+  })
+    .then(res => res.json())
+    .then(data => {
+      setModel(data.result);
+      setLoading(false);
+    });
+}, [id,user.accessToken]);
+
 
 
  const handleDlete = () => {
@@ -85,6 +108,7 @@ const ModelDetails = () => {
               >
                 Update Model
               </Link>
+              <button className="btn btn-secondary rounded-full">Download</button>
               <button onClick={handleDlete} className="btn btn-outline rounded-full border-gray-300 hover:border-pink-500 hover:text-pink-600">
                 Delete
               </button>
